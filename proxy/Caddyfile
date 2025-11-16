@@ -1,0 +1,63 @@
+{
+    # Global options
+    admin 0.0.0.0:2019
+    auto_https off
+}
+
+# Main site configuration
+:80 {
+    # API backend
+    handle /api/* {
+        reverse_proxy api:3001
+    }
+
+    # Mailhog UI (development only)
+    handle /mailhog/* {
+        reverse_proxy mailhog:8025
+    }
+
+    # Next.js frontend (everything else)
+    handle {
+        reverse_proxy web:3000
+    }
+
+    # Security headers
+    header {
+        # Enable HSTS
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        # Prevent clickjacking
+        X-Frame-Options "SAMEORIGIN"
+        # Prevent MIME type sniffing
+        X-Content-Type-Options "nosniff"
+        # Enable XSS protection
+        X-XSS-Protection "1; mode=block"
+        # Referrer policy
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    # Logging
+    log {
+        output stdout
+        format console
+        level INFO
+    }
+}
+
+# Production HTTPS configuration (uncomment and configure for production)
+# {$DOMAIN} {
+#     reverse_proxy /api/* api:3001
+#     reverse_proxy /* web:3000
+#
+#     header {
+#         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+#         X-Frame-Options "SAMEORIGIN"
+#         X-Content-Type-Options "nosniff"
+#         X-XSS-Protection "1; mode=block"
+#         Referrer-Policy "strict-origin-when-cross-origin"
+#     }
+#
+#     log {
+#         output file /var/log/caddy/access.log
+#         format json
+#     }
+# }
